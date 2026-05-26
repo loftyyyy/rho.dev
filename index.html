@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="dark" lang="en">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -12,7 +12,7 @@
 <body class="bg-background text-on-background transition-colors duration-300 font-body-md overflow-x-hidden">
 
   <!-- TopNavBar -->
-  <nav class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-sm dark:bg-background/80 border-b border-outline-variant dark:border-outline-variant">
+  <nav class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-sm border-b border-outline-variant">
     <div class="flex justify-between items-center h-20 px-gutter max-w-container-max mx-auto">
       <a class="font-h2 text-h2 text-primary" href="#">Rho.dev</a>
 
@@ -22,12 +22,18 @@
         <a class="font-code text-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#work">Work</a>
         <a class="font-code text-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#skills">Skills</a>
         <a class="font-code text-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#contact">Contact</a>
-        <button class="material-symbols-outlined text-primary hover:scale-110 transition-transform active:scale-95" data-icon="dark_mode">dark_mode</button>
+        <button class="theme-toggle material-symbols-outlined text-primary hover:scale-110 transition-transform active:scale-95" id="desktop-theme-toggle">
+          <span class="moon-icon">dark_mode</span>
+          <span class="sun-icon">light_mode</span>
+        </button>
       </div>
 
       <!-- Mobile Toggle -->
       <div class="md:hidden flex items-center gap-4">
-        <button class="material-symbols-outlined text-primary" data-icon="dark_mode">dark_mode</button>
+        <button class="theme-toggle material-symbols-outlined text-primary" id="mobile-theme-toggle">
+          <span class="moon-icon">dark_mode</span>
+          <span class="sun-icon">light_mode</span>
+        </button>
         <button class="material-symbols-outlined" data-icon="menu">menu</button>
       </div>
     </div>
@@ -126,7 +132,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-surface-container-lowest dark:bg-surface-container-lowest border-t border-outline-variant dark:border-outline-variant">
+  <footer class="bg-surface-container-lowest border-t border-outline-variant">
     <div class="flex flex-col md:flex-row justify-between items-center px-gutter py-8 max-w-container-max mx-auto">
       <div class="flex items-center gap-2 font-code text-label-caps text-secondary">
         <span class="text-green-400">●</span> Rho Alphonce. STATUS: OPERATIONAL
@@ -137,5 +143,23 @@
     </div>
   </footer>
 
+<script>
+    const desktopToggle = document.getElementById('desktop-theme-toggle');
+    const mobileToggle = document.getElementById('mobile-theme-toggle');
+    const body = document.body;
+
+    function toggleTheme() {
+      body.classList.toggle('light-mode');
+      const isLight = body.classList.contains('light-mode');
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    }
+
+    if (desktopToggle) desktopToggle.addEventListener('click', toggleTheme);
+    if (mobileToggle) mobileToggle.addEventListener('click', toggleTheme);
+
+    if (localStorage.getItem('theme') === 'light') {
+      body.classList.add('light-mode');
+    }
+</script>
 </body>
 </html>
