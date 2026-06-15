@@ -13,6 +13,7 @@ const projects = [
     highlights: [
       "Designed multi-role RBAC (pharmacist, admin, manager) with Spring Security",
       "Built inventory tracking with low-stock alerting and audit trail logging",
+      "JWT auth with Redis-backed token blocklisting and refresh token rotation",
       "REST API consumed by a React frontend with protected route guards",
     ],
     metric: null,
@@ -44,7 +45,7 @@ const projects = [
     description: "Android APK malware classifier using a soft voting ensemble (Random Forest, Extra Trees, XGBoost, LightGBM) achieving 96.05% accuracy across 5 threat classes. Features a FastAPI backend with real-time SSE log streaming and a React dashboard for drag-and-drop APK analysis.",
     tags: ["python", "fastapi", "react", "ml"],
     cols: 4,
-    link: "https://malwareclassification-streamlit.onrender.com/",
+    link: "https://github.com/loftyyyy/MalwareClassification.streamlit",
     demoLink: "https://malwareclassification-streamlit.onrender.com/",
     role: "ML Engineer & Backend Developer",
     status: "Completed",
@@ -72,7 +73,7 @@ const projects = [
       "OAuth2 via GitHub and Google; rate limiting with Bucket4j and Caffeine",
       "Word difficulty tiers generated via wordfreq pipeline (Easy / Medium / Hard / Expert, ~14K words)",
     ],
-    metric: "< 100ms p99 on all typed endpoints",
+    metric: "< 100ms on all typed endpoints",
     longDesc: "A Monkeytype-inspired typing test built with Spring Boot and React/TypeScript. Implements stateless JWT auth with Redis token blocklisting, OAuth2 via GitHub/Google, per-user rate limiting, and a word difficulty pipeline using Python's wordfreq library. Features WPM burst charting, typing replay, and a results dashboard backed by PostgreSQL with Flyway migrations.",
   },
 ];
