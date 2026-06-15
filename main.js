@@ -3,6 +3,7 @@ const projects = [
     id: "pharmatrack",
     title: "PharmaTrack",
     icon: "local_pharmacy",
+    image: "/assets/projects/pharmatrack.png",
     description: "Full-stack pharmacy management system with a Spring Boot REST API backend and a React frontend. Handles inventory, prescriptions, and pharmacy operations.",
     tags: ["java", "springboot", "react"],
     cols: 8,
@@ -23,6 +24,7 @@ const projects = [
     id: "lsrs",
     title: "LSRS",
     icon: "storefront",
+    image: "/assets/projects/lsrs.png",
     description: "Full-stack gown and suit rental management system with deposit/rental invoice workflows, status transitions, and late fee reconciliation.",
     tags: ["laravel", "php", "tailwind"],
     cols: 4,
@@ -42,6 +44,7 @@ const projects = [
     id: "malvote",
     title: "MalVote",
     icon: "security",
+    image: "/assets/projects/malvote.png",
     description: "Android APK malware classifier using a soft voting ensemble (Random Forest, Extra Trees, XGBoost, LightGBM) achieving 96.05% accuracy across 5 threat classes. Features a FastAPI backend with real-time SSE log streaming and a React dashboard for drag-and-drop APK analysis.",
     tags: ["python", "fastapi", "react", "ml"],
     cols: 4,
@@ -61,6 +64,7 @@ const projects = [
     id: "19wpm",
     title: "19wpm",
     icon: "keyboard",
+    image: "/assets/projects/19wpm.png",
     description: "Full-stack typing test application with a Spring Boot backend featuring JWT authentication, OAuth2 social login, Redis-based token blocklisting, and Bucket4j rate limiting. React frontend with TypeScript.",
     tags: ["java", "springboot", "react", "typescript"],
     cols: 8,
@@ -140,42 +144,278 @@ const certifications = [
   },
 ];
 
-document.addEventListener("DOMContentLoaded", () => {
+function renderProjects() {
   const projectsGrid = document.getElementById("projects-grid");
-  if (projectsGrid) {
-    const statusClass = (s) => s.toLowerCase().replace(/\s+/g, "-");
-    projectsGrid.innerHTML = projects
-      .map(
-        (p) => `
-      <div class="md:col-span-${p.cols} group bg-surface-container-high${p.cols === 8 ? " border-l-4 border-primary" : ""} hover:border-secondary transition-all duration-300 rounded-lg${p.cols === 8 ? " overflow-hidden" : ""}">
-        <div class="p-8">
-          <div class="flex justify-between items-start mb-2">
-            <h3 class="font-h2 text-h2 text-on-background">${p.title}</h3>
-            <div class="flex items-center gap-3 flex-shrink-0">
-              <span class="status-pill status-pill--${statusClass(p.status)}">${p.status}</span>
-              <a target="_blank" href="${p.link}" class="material-symbols-outlined text-outline group-hover:text-primary transition-colors" data-icon="${p.icon}">${p.icon}</a>
+  if (!projectsGrid) return;
+
+  const track = projectsGrid.querySelector(".carousel-track");
+  if (!track) return;
+
+  const statusClass = (s) => s.toLowerCase().replace(/\s+/g, "-");
+
+  track.innerHTML = projects
+    .map(
+      (p) => `
+    <div class="carousel-slide" role="listitem">
+      <div class="bg-surface-container-high rounded-lg overflow-hidden">
+        <div class="terminal-frame">
+          <div class="terminal-header">
+            <span style="width:8px;height:8px;border-radius:50%;background-color:var(--primary);display:inline-block;"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background-color:var(--secondary);display:inline-block;"></span>
+            <span style="width:8px;height:8px;border-radius:50%;background-color:var(--tertiary);display:inline-block;"></span>
+            <span class="font-code" style="font-size:11px;color:var(--text-muted);margin-left:6px;">${p.title}</span>
+          </div>
+          <div class="terminal-img-wrapper">
+            <img src="${p.image}" alt="${p.title}" class="terminal-img" />
+            <div class="image-fallback">
+              <span class="material-symbols-outlined" style="font-size:2.5rem;">${p.icon}</span>
             </div>
           </div>
-          <p class="role-label mb-6">${p.role}</p>
-          <p class="font-code text-body-md text-on-surface-variant mb-4">${p.description}</p>
-          <ul class="highlight-list">
-            ${p.highlights.map((h) => `<li>${h}</li>`).join("")}
-          </ul>
-          ${p.metric ? `<div class="mt-4 mb-4"><span class="metric-pill">${p.metric}</span></div>` : ""}
-          <div class="flex flex-wrap gap-2">
-            ${p.tags.map((t) => `<span class="px-2 py-1 bg-surface text-tertiary font-code text-[11px] border border-tertiary/20">&lt;${t} /&gt;</span>`).join("")}
-          </div>
+        </div>
+        <div class="p-8">
+          ${p.cols === 8 ? '<span class="featured-tag">FEATURED</span>' : ""}
+          <h3 class="font-h2 text-h2 text-on-background">${p.title}</h3>
+          <p class="role-label" style="margin-bottom:12px;">${p.role}</p>
+          <p class="font-code text-body-md text-on-surface-variant line-clamp-2">${p.description}</p>
           <hr class="card-divider" />
-          <div class="flex flex-wrap gap-6">
-            <a target="_blank" href="${p.link}" class="card-link">
-              ↗ VIEW PROJECT
-            </a>
+          <div class="flex flex-wrap gap-6 items-center">
+            <a target="_blank" href="${p.link}" class="card-link">↗ VIEW PROJECT</a>
             ${p.demoLink ? `<a target="_blank" href="${p.demoLink}" class="card-link">↗ LIVE DEMO</a>` : ""}
+            <button class="card-link details-btn" data-project-id="${p.id}">DETAILS →</button>
           </div>
         </div>
-      </div>`
-      )
-      .join("");
+      </div>
+    </div>`
+    )
+    .join("");
+
+  track.querySelectorAll(".terminal-img").forEach((img) => {
+    img.addEventListener("error", function () {
+      this.style.display = "none";
+      const wrapper = this.closest(".terminal-img-wrapper");
+      if (wrapper) {
+        const fb = wrapper.querySelector(".image-fallback");
+        if (fb) fb.classList.add("show");
+      }
+    });
+  });
+}
+
+function openModal(projectId) {
+  const p = projects.find((proj) => proj.id === projectId);
+  if (!p) return;
+
+  const statusClass = (s) => s.toLowerCase().replace(/\s+/g, "-");
+
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", p.title);
+
+  const closeModal = () => {
+    if (overlay.parentElement) overlay.parentElement.removeChild(overlay);
+    document.body.style.overflow = "";
+    document.removeEventListener("keydown", onKeyDown);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === "Escape") closeModal();
+  };
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeModal();
+  });
+
+  document.addEventListener("keydown", onKeyDown);
+
+  overlay.innerHTML = `
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Close modal">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <div class="p-8">
+        <div class="flex items-center gap-3 flex-wrap" style="margin-bottom:12px;">
+          <span class="status-pill status-pill--${statusClass(p.status)}">${p.status}</span>
+          <span class="role-label">${p.role}</span>
+        </div>
+        <h3 class="font-h2 text-h2 text-on-background" style="margin-bottom:16px;">${p.title}</h3>
+        <p class="font-code text-body-md text-on-surface-variant" style="margin-bottom:12px;">${p.description}</p>
+        <p class="font-code text-body-md text-on-surface-variant" style="margin-bottom:16px;">${p.longDesc}</p>
+        <ul class="highlight-list">
+          ${p.highlights.map((h) => `<li>${h}</li>`).join("")}
+        </ul>
+        ${p.metric ? `<div style="margin-top:16px;margin-bottom:16px;"><span class="metric-pill">${p.metric}</span></div>` : ""}
+        <div class="flex flex-wrap gap-2" style="margin-bottom:16px;">
+          ${p.tags.map((t) => `<span class="px-2 py-1 bg-surface text-tertiary font-code text-[11px] border border-tertiary/20">&lt;${t} /&gt;</span>`).join("")}
+        </div>
+        <hr class="card-divider" />
+        <div class="flex flex-wrap gap-6">
+          <a target="_blank" href="${p.link}" class="card-link">↗ VIEW PROJECT</a>
+          ${p.demoLink ? `<a target="_blank" href="${p.demoLink}" class="card-link">↗ LIVE DEMO</a>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+
+  overlay.querySelector(".modal-close").addEventListener("click", closeModal);
+  document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
+}
+
+class ProjectCarousel {
+  constructor(container) {
+    this.container = container;
+    this.viewport = container.querySelector(".carousel-viewport");
+    this.track = container.querySelector(".carousel-track");
+    this.slides = [...this.track.children];
+    this.prevBtn = container.querySelector("#carousel-prev");
+    this.nextBtn = container.querySelector("#carousel-next");
+    this.currentIndex = 0;
+    this.isDragging = false;
+    this.startX = 0;
+    this.currentTranslate = 0;
+    this.prevTranslate = 0;
+    this.gap = 32;
+    this.resizeTimer = null;
+
+    if (this.slides.length === 0) return;
+    this.init();
+  }
+
+  getSlidesPerView() {
+    return window.innerWidth < 768 ? 1 : 2;
+  }
+
+  getMaxIndex() {
+    return Math.max(0, this.slides.length - this.getSlidesPerView());
+  }
+
+  init() {
+    this.calcDimensions();
+    this.applySlideWidths();
+    this.setPosition(false);
+    this.bindEvents();
+  }
+
+  calcDimensions() {
+    const vw = this.viewport.getBoundingClientRect().width;
+    const n = this.getSlidesPerView();
+    this.slideWidth = (vw - this.gap * (n - 1)) / n;
+  }
+
+  applySlideWidths() {
+    this.slides.forEach((s) => {
+      s.style.flex = `0 0 ${this.slideWidth}px`;
+    });
+  }
+
+  setPosition(animate) {
+    if (!animate) this.track.classList.add("dragging");
+    else this.track.classList.remove("dragging");
+    this.currentTranslate = -this.currentIndex * (this.slideWidth + this.gap);
+    this.prevTranslate = this.currentTranslate;
+    this.track.style.transform = `translateX(${this.currentTranslate}px)`;
+    this.updateButtons();
+  }
+
+  updateButtons() {
+    const max = this.getMaxIndex();
+    this.prevBtn.disabled = false;
+    this.nextBtn.disabled = false;
+  }
+
+  goTo(index) {
+    const max = this.getMaxIndex();
+    if (index < 0) index = max;
+    else if (index > max) index = 0;
+    this.currentIndex = index;
+    this.setPosition(true);
+  }
+
+  next() {
+    this.goTo(this.currentIndex + 1);
+  }
+
+  prev() {
+    this.goTo(this.currentIndex - 1);
+  }
+
+  bindEvents() {
+    this.track.addEventListener("pointerdown", (e) => this.onDragStart(e));
+    this.track.addEventListener("pointermove", (e) => this.onDragMove(e));
+    this.track.addEventListener("pointerup", () => this.onDragEnd());
+    this.track.addEventListener("pointercancel", () => this.onDragEnd());
+    this.track.style.touchAction = "pan-y";
+
+    this.prevBtn.addEventListener("click", () => this.prev());
+    this.nextBtn.addEventListener("click", () => this.next());
+
+    this.viewport.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        this.prev();
+        e.preventDefault();
+      } else if (e.key === "ArrowRight") {
+        this.next();
+        e.preventDefault();
+      }
+    });
+
+    const onResize = () => {
+      clearTimeout(this.resizeTimer);
+      this.resizeTimer = setTimeout(() => {
+        this.calcDimensions();
+        this.applySlideWidths();
+        const max = this.getMaxIndex();
+        if (this.currentIndex > max) this.currentIndex = max;
+        this.setPosition(false);
+      }, 80);
+    };
+    window.addEventListener("resize", onResize);
+
+    this.track.addEventListener("click", (e) => {
+      const btn = e.target.closest(".details-btn");
+      if (btn) {
+        e.preventDefault();
+        openModal(btn.dataset.projectId);
+      }
+    });
+  }
+
+  onDragStart(e) {
+    this.isDragging = true;
+    this.startX = e.clientX;
+    this.track.classList.add("dragging");
+    this.track.style.cursor = "grabbing";
+  }
+
+  onDragMove(e) {
+    if (!this.isDragging) return;
+    const delta = e.clientX - this.startX;
+    this.currentTranslate = this.prevTranslate + delta;
+    this.track.style.transform = `translateX(${this.currentTranslate}px)`;
+  }
+
+  onDragEnd() {
+    if (!this.isDragging) return;
+    this.isDragging = false;
+    this.track.classList.remove("dragging");
+    this.track.style.cursor = "";
+
+    const step = this.slideWidth + this.gap;
+    let idx = Math.round(-this.currentTranslate / step);
+    idx = Math.max(0, Math.min(idx, this.getMaxIndex()));
+    this.currentIndex = idx;
+    this.setPosition(true);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderProjects();
+
+  const projectsGrid = document.getElementById("projects-grid");
+  if (projectsGrid) {
+    new ProjectCarousel(projectsGrid);
   }
 
   const skillsGrid = document.getElementById("skills-grid");
