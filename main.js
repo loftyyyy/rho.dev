@@ -7,6 +7,7 @@ const projects = [
     tags: ["java", "springboot", "react"],
     cols: 8,
     link: "https://github.com/loftyyyy/PharmaTrack",
+    demoLink: null,
     role: "Full-Stack Developer",
     status: "Completed",
     highlights: [
@@ -25,6 +26,7 @@ const projects = [
     tags: ["laravel", "php", "tailwind"],
     cols: 4,
     link: "https://lsrs-2a3261dcc58d.herokuapp.com/",
+    demoLink: "https://lsrs-2a3261dcc58d.herokuapp.com/",
     role: "Full-Stack Developer",
     status: "Completed",
     highlights: [
@@ -43,6 +45,7 @@ const projects = [
     tags: ["python", "fastapi", "react", "ml"],
     cols: 4,
     link: "https://malwareclassification-streamlit.onrender.com/",
+    demoLink: "https://malwareclassification-streamlit.onrender.com/",
     role: "ML Engineer & Backend Developer",
     status: "Completed",
     highlights: [
@@ -61,6 +64,7 @@ const projects = [
     tags: ["java", "springboot", "react", "typescript"],
     cols: 8,
     link: "https://github.com/loftyyyy/19wpm",
+    demoLink: null,
     role: "Full-Stack Developer",
     status: "Active",
     highlights: [
@@ -161,9 +165,12 @@ document.addEventListener("DOMContentLoaded", () => {
             ${p.tags.map((t) => `<span class="px-2 py-1 bg-surface text-tertiary font-code text-[11px] border border-tertiary/20">&lt;${t} /&gt;</span>`).join("")}
           </div>
           <hr class="card-divider" />
-          <a target="_blank" href="${p.link}" class="card-link">
-            ↗ VIEW PROJECT
-          </a>
+          <div class="flex flex-wrap gap-6">
+            <a target="_blank" href="${p.link}" class="card-link">
+              ↗ VIEW PROJECT
+            </a>
+            ${p.demoLink ? `<a target="_blank" href="${p.demoLink}" class="card-link">↗ LIVE DEMO</a>` : ""}
+          </div>
         </div>
       </div>`
       )
