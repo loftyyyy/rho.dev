@@ -64,7 +64,7 @@ const projects = [
     tags: ["java", "springboot", "react", "typescript"],
     cols: 8,
     link: "https://github.com/loftyyyy/19wpm",
-    demoLink: null,
+    demoLink: "https://19wpm.vercel.app/",
     role: "Full-Stack Developer",
     status: "Active",
     highlights: [
