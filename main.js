@@ -14,7 +14,6 @@ const projects = [
     highlights: [
       "Designed multi-role RBAC (pharmacist, admin, manager) with Spring Security",
       "Built inventory tracking with low-stock alerting and audit trail logging",
-      "JWT auth with Redis-backed token blocklisting and refresh token rotation",
       "REST API consumed by a React frontend with protected route guards",
     ],
     metric: null,
@@ -77,7 +76,7 @@ const projects = [
       "OAuth2 via GitHub and Google; rate limiting with Bucket4j and Caffeine",
       "Word difficulty tiers generated via wordfreq pipeline (Easy / Medium / Hard / Expert, ~14K words)",
     ],
-    metric: "< 100ms on all typed endpoints",
+    metric: "< 100ms p99 on all typed endpoints",
     longDesc: "A Monkeytype-inspired typing test built with Spring Boot and React/TypeScript. Implements stateless JWT auth with Redis token blocklisting, OAuth2 via GitHub/Google, per-user rate limiting, and a word difficulty pipeline using Python's wordfreq library. Features WPM burst charting, typing replay, and a results dashboard backed by PostgreSQL with Flyway migrations.",
   },
 ];
@@ -157,28 +156,27 @@ function renderProjects() {
     .map(
       (p) => `
     <div class="carousel-slide" role="listitem">
-      <div class="bg-surface-container-high rounded-lg overflow-hidden">
-        <div class="terminal-frame">
-          <div class="terminal-header">
-            <span style="width:8px;height:8px;border-radius:50%;background-color:var(--primary);display:inline-block;"></span>
-            <span style="width:8px;height:8px;border-radius:50%;background-color:var(--secondary);display:inline-block;"></span>
-            <span style="width:8px;height:8px;border-radius:50%;background-color:var(--tertiary);display:inline-block;"></span>
-            <span class="font-code" style="font-size:11px;color:var(--text-muted);margin-left:6px;">${p.title}</span>
-          </div>
-          <div class="terminal-img-wrapper">
-            <img src="${p.image}" alt="${p.title}" class="terminal-img" />
-            <div class="image-fallback">
-              <span class="material-symbols-outlined" style="font-size:2.5rem;">${p.icon}</span>
+      <div class="bg-surface-container-high rounded-lg overflow-hidden ${p.cols === 8 ? "card--featured" : ""}" style="display:flex;flex-direction:column;flex:1;">
+        <div class="p-8" style="display:flex;flex-direction:column;flex:1;">
+          <div class="flex items-start justify-between gap-4" style="margin-bottom:4px;">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.5rem;">${p.icon}</span>
+              <h3 class="font-h2 text-h2 text-on-background">${p.title}</h3>
             </div>
+            <span class="status-pill status-pill--${statusClass(p.status)}">${p.status}</span>
           </div>
-        </div>
-        <div class="p-8">
-          ${p.cols === 8 ? '<span class="featured-tag">FEATURED</span>' : ""}
-          <h3 class="font-h2 text-h2 text-on-background">${p.title}</h3>
-          <p class="role-label" style="margin-bottom:12px;">${p.role}</p>
-          <p class="font-code text-body-md text-on-surface-variant line-clamp-2">${p.description}</p>
+          <p class="role-label" style="margin-bottom:16px;">${p.role}</p>
           <hr class="card-divider" />
-          <div class="flex flex-wrap gap-6 items-center">
+          <p class="font-code text-body-md text-on-surface-variant line-clamp-2" style="margin-bottom:12px;">${p.description}</p>
+          <ul class="highlight-list">
+            ${p.highlights.map((h) => `<li>${h}</li>`).join("")}
+          </ul>
+          ${p.metric ? `<div style="margin-top:16px;margin-bottom:16px;"><span class="metric-pill">${p.metric}</span></div>` : ""}
+          <div class="flex flex-wrap gap-2" style="margin-bottom:16px;">
+            ${p.tags.map((t) => `<span class="px-2 py-1 bg-surface text-tertiary font-code text-[11px] border border-tertiary/20">&lt;${t} /&gt;</span>`).join("")}
+          </div>
+          <hr class="card-divider" />
+          <div class="flex flex-wrap gap-6 items-center" style="margin-top:auto;">
             <a target="_blank" href="${p.link}" class="card-link">↗ VIEW PROJECT</a>
             ${p.demoLink ? `<a target="_blank" href="${p.demoLink}" class="card-link">↗ LIVE DEMO</a>` : ""}
             <button class="card-link details-btn" data-project-id="${p.id}">DETAILS →</button>
@@ -188,17 +186,6 @@ function renderProjects() {
     </div>`
     )
     .join("");
-
-  track.querySelectorAll(".terminal-img").forEach((img) => {
-    img.addEventListener("error", function () {
-      this.style.display = "none";
-      const wrapper = this.closest(".terminal-img-wrapper");
-      if (wrapper) {
-        const fb = wrapper.querySelector(".image-fallback");
-        if (fb) fb.classList.add("show");
-      }
-    });
-  });
 }
 
 function openModal(projectId) {
@@ -231,9 +218,20 @@ function openModal(projectId) {
 
   overlay.innerHTML = `
     <div class="modal-content">
-      <button class="modal-close" aria-label="Close modal">
-        <span class="material-symbols-outlined">close</span>
-      </button>
+      <div class="terminal-frame" style="margin:0;border-radius:0;border-left:none;border-right:none;border-top:none;">
+        <div class="terminal-header">
+          <span style="width:8px;height:8px;border-radius:50%;background-color:var(--primary);display:inline-block;"></span>
+          <span style="width:8px;height:8px;border-radius:50%;background-color:var(--secondary);display:inline-block;"></span>
+          <span style="width:8px;height:8px;border-radius:50%;background-color:var(--tertiary);display:inline-block;"></span>
+          <span class="font-code" style="font-size:11px;color:var(--text-muted);margin-left:6px;">${p.title}</span>
+        </div>
+        <div class="terminal-img-wrapper">
+          <img src="${p.image}" alt="${p.title}" class="modal-terminal-img" />
+          <div class="image-fallback">
+            <span class="material-symbols-outlined" style="font-size:2.5rem;">${p.icon}</span>
+          </div>
+        </div>
+      </div>
       <div class="p-8">
         <div class="flex items-center gap-3 flex-wrap" style="margin-bottom:12px;">
           <span class="status-pill status-pill--${statusClass(p.status)}">${p.status}</span>
@@ -258,7 +256,18 @@ function openModal(projectId) {
     </div>
   `;
 
-  overlay.querySelector(".modal-close").addEventListener("click", closeModal);
+  const modalImg = overlay.querySelector(".modal-terminal-img");
+  if (modalImg) {
+    modalImg.addEventListener("error", function () {
+      this.style.display = "none";
+      const wrapper = this.closest(".terminal-img-wrapper");
+      if (wrapper) {
+        const fb = wrapper.querySelector(".image-fallback");
+        if (fb) fb.classList.add("show");
+      }
+    });
+  }
+
   document.body.appendChild(overlay);
   document.body.style.overflow = "hidden";
 }
