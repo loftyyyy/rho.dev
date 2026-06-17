@@ -3,7 +3,7 @@ const projects = [
     id: "pharmatrack",
     title: "PharmaTrack",
     icon: "local_pharmacy",
-    image: "assets/projects/pharmatrack.png",
+    images: [],
     description: "Full-stack pharmacy management system with a Spring Boot REST API backend and a React frontend. Handles inventory, prescriptions, and pharmacy operations.",
     tags: ["java", "springboot", "react"],
     cols: 8,
@@ -23,7 +23,7 @@ const projects = [
     id: "lsrs",
     title: "LSRS",
     icon: "storefront",
-    image: "assets/projects/lsrs.png",
+    images: [],
     description: "Full-stack gown and suit rental management system with deposit/rental invoice workflows, status transitions, and late fee reconciliation.",
     tags: ["laravel", "php", "tailwind"],
     cols: 4,
@@ -43,7 +43,7 @@ const projects = [
     id: "malvote",
     title: "MalVote",
     icon: "security",
-    image: "assets/projects/malvote.png",
+    images: [],
     description: "Android APK malware classifier using a soft voting ensemble (Random Forest, Extra Trees, XGBoost, LightGBM) achieving 96.05% accuracy across 5 threat classes. Features a FastAPI backend with real-time SSE log streaming and a React dashboard for drag-and-drop APK analysis.",
     tags: ["python", "fastapi", "react", "ml"],
     cols: 4,
@@ -63,7 +63,7 @@ const projects = [
     id: "19wpm",
     title: "19wpm",
     icon: "keyboard",
-    image: "assets/projects/19wpm.png",
+    images: [],
     description: "Full-stack typing test application with a Spring Boot backend featuring JWT authentication, OAuth2 social login, Redis-based token blocklisting, and Bucket4j rate limiting. React frontend with TypeScript.",
     tags: ["java", "springboot", "react", "typescript"],
     cols: 8,
@@ -225,12 +225,7 @@ function openModal(projectId) {
           <span style="width:8px;height:8px;border-radius:50%;background-color:var(--tertiary);display:inline-block;"></span>
           <span class="font-code" style="font-size:11px;color:var(--text-muted);margin-left:6px;">${p.title}</span>
         </div>
-        <div class="terminal-img-wrapper">
-          <img src="${p.image}" alt="${p.title}" class="modal-terminal-img" />
-          <div class="image-fallback">
-            <span class="material-symbols-outlined" style="font-size:2.5rem;">${p.icon}</span>
-          </div>
-        </div>
+        <div class="terminal-img-wrapper" id="modal-carousel-container"></div>
       </div>
       <div class="p-8">
         <div class="flex items-center gap-3 flex-wrap" style="margin-bottom:12px;">
@@ -256,20 +251,159 @@ function openModal(projectId) {
     </div>
   `;
 
-  const modalImg = overlay.querySelector(".modal-terminal-img");
-  if (modalImg) {
-    modalImg.addEventListener("error", function () {
-      this.style.display = "none";
-      const wrapper = this.closest(".terminal-img-wrapper");
-      if (wrapper) {
-        const fb = wrapper.querySelector(".image-fallback");
-        if (fb) fb.classList.add("show");
-      }
-    });
-  }
-
   document.body.appendChild(overlay);
   document.body.style.overflow = "hidden";
+
+  const carouselEl = overlay.querySelector("#modal-carousel-container");
+  if (carouselEl) {
+    resolveProjectImages(p.id).then((imgs) => {
+      new ModalImageCarousel(carouselEl, imgs, p.icon);
+    });
+  }
+}
+
+function resolveProjectImages(id) {
+  return new Promise((resolve) => {
+    const discovered = [];
+    let n = 1;
+    const tryNext = () => {
+      const img = new Image();
+      img.onload = () => {
+        discovered.push(`assets/projects/${id}/${id}-${n}.png`);
+        n++;
+        tryNext();
+      };
+      img.onerror = () => {
+        if (discovered.length > 0) {
+          resolve(discovered);
+        } else {
+          const fallback = `assets/projects/${id}.png`;
+          const chk = new Image();
+          chk.onload = () => resolve([fallback]);
+          chk.onerror = () => resolve([fallback]);
+          chk.src = fallback;
+        }
+      };
+      img.src = `assets/projects/${id}/${id}-${n}.png`;
+    };
+    tryNext();
+  });
+}
+
+class ModalImageCarousel {
+  constructor(container, images, icon) {
+    this.container = container;
+    this.images = images;
+    this.icon = icon;
+    this.currentIndex = 0;
+    this.isDragging = false;
+    this.startX = 0;
+    this.currentTranslate = 0;
+    this.prevTranslate = 0;
+    if (images.length === 0) return;
+    this.build();
+  }
+
+  build() {
+    const multi = this.images.length > 1;
+    this.container.innerHTML = `
+      <div class="modal-carousel">
+        <div class="modal-carousel-track-wrapper">
+          <div class="modal-carousel-track">
+            ${this.images.map((src) => `
+              <div class="modal-carousel-slide">
+                <img src="${src}" alt="" class="modal-carousel-img" />
+                <div class="image-fallback">
+                  <span class="material-symbols-outlined" style="font-size:2.5rem;">${this.icon}</span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        ${multi ? `
+          <button class="modal-carousel-btn modal-carousel-prev" aria-label="Previous image">&#8592;</button>
+          <button class="modal-carousel-btn modal-carousel-next" aria-label="Next image">&#8594;</button>
+          <div class="modal-carousel-dots">
+            ${this.images.map((_, i) => `
+              <button class="modal-carousel-dot${i === 0 ? " active" : ""}" data-index="${i}" aria-label="Go to slide ${i + 1}"></button>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>
+    `;
+
+    this.track = this.container.querySelector(".modal-carousel-track");
+    this.slides = [...this.track.children];
+    this.wrapper = this.container.querySelector(".modal-carousel-track-wrapper");
+    this.slideWidth = this.wrapper.getBoundingClientRect().width;
+    this.prevBtn = this.container.querySelector(".modal-carousel-prev");
+    this.nextBtn = this.container.querySelector(".modal-carousel-next");
+    this.dots = this.container.querySelectorAll(".modal-carousel-dot");
+
+    this.slides.forEach((slide) => {
+      slide.style.flex = `0 0 ${this.slideWidth}px`;
+    });
+
+    this.slides.forEach((slide) => {
+      const img = slide.querySelector(".modal-carousel-img");
+      if (img) {
+        img.addEventListener("error", function () {
+          this.style.display = "none";
+          const fb = slide.querySelector(".image-fallback");
+          if (fb) fb.classList.add("show");
+        });
+      }
+    });
+
+    if (!multi) return;
+
+    this.prevBtn.addEventListener("click", () => this.goTo(this.currentIndex - 1));
+    this.nextBtn.addEventListener("click", () => this.goTo(this.currentIndex + 1));
+    this.dots.forEach((dot) => {
+      dot.addEventListener("click", () => this.goTo(parseInt(dot.dataset.index)));
+    });
+
+    this.track.addEventListener("pointerdown", (e) => this.onDragStart(e));
+    this.track.addEventListener("pointermove", (e) => this.onDragMove(e));
+    this.track.addEventListener("pointerup", () => this.onDragEnd());
+    this.track.addEventListener("pointercancel", () => this.onDragEnd());
+    this.track.style.touchAction = "pan-y";
+  }
+
+  goTo(index) {
+    const len = this.images.length;
+    if (index < 0) index = len - 1;
+    else if (index >= len) index = 0;
+    this.currentIndex = index;
+    this.currentTranslate = -index * this.slideWidth;
+    this.prevTranslate = this.currentTranslate;
+    this.track.style.transform = `translateX(${this.currentTranslate}px)`;
+    this.dots.forEach((d, i) => d.classList.toggle("active", i === index));
+  }
+
+  onDragStart(e) {
+    this.isDragging = true;
+    this.startX = e.clientX;
+    this.track.classList.add("dragging");
+    this.track.style.cursor = "grabbing";
+  }
+
+  onDragMove(e) {
+    if (!this.isDragging) return;
+    this.currentTranslate = this.prevTranslate + e.clientX - this.startX;
+    this.track.style.transform = `translateX(${this.currentTranslate}px)`;
+  }
+
+  onDragEnd() {
+    if (!this.isDragging) return;
+    this.isDragging = false;
+    this.track.classList.remove("dragging");
+    this.track.style.cursor = "";
+    const step = this.slideWidth;
+    let idx = Math.round(-this.currentTranslate / step);
+    idx = Math.max(0, Math.min(idx, this.images.length - 1));
+    this.goTo(idx);
+  }
 }
 
 class ProjectCarousel {

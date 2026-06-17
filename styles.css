@@ -355,3 +355,102 @@ body.light-mode .modal-overlay {
 .card--featured {
   border-left: 3px solid var(--primary);
 }
+
+/* ===== MODAL IMAGE CAROUSEL ===== */
+.modal-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.modal-carousel-track-wrapper {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+.modal-carousel-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-carousel-track.dragging {
+  transition: none;
+}
+
+.modal-carousel-slide {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: var(--surface);
+}
+
+.modal-carousel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1.4;
+  transition: all 0.3s ease;
+}
+
+.modal-carousel-btn:hover {
+  background-color: rgba(215, 186, 255, 0.1);
+}
+
+.modal-carousel-btn:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+body.light-mode .modal-carousel-btn:hover {
+  background-color: rgba(124, 77, 186, 0.1);
+}
+
+.modal-carousel-prev {
+  left: 8px;
+}
+
+.modal-carousel-next {
+  right: 8px;
+}
+
+.modal-carousel-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+
+.modal-carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--divider);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.3s ease;
+}
+
+.modal-carousel-dot.active {
+  background-color: var(--primary);
+}
