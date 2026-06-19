@@ -85,11 +85,11 @@ const skills = {
   categories: [
     {
       name: "Languages",
-      items: ["Java", "PHP", "Python", "Go"],
+      items: ["Java", "PHP", "Python","Go", "C++" ,"C#"],
     },
     {
       name: "Tools &amp; Frameworks",
-      items: ["Vim", "PostgreSQL", "Redis", "Git", "GitHub", "SpringBoot", "Laravel", "Tailwind" ],
+      items: ["Vim", "MySQL", "PostgreSQL", "Redis", "Git", "GitHub", "SpringBoot", "Laravel", "Tailwind" ],
     },
     {
       name: "Concepts",
