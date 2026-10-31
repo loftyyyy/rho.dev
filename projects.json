@@ -30,6 +30,16 @@
     "featured": true
   },
   {
+    "title": "Relay",
+    "date": null,
+    "stack": ["Java", "Spring Boot", "WebSockets", "React", "TypeScript"],
+    "description": "Real-time chat application with a Spring Boot WebSocket/STOMP backend, JWT-authenticated handshakes, presence tracking, and a React/TypeScript frontend.",
+    "metric": null,
+    "link": "https://github.com/loftyyyy/relay",
+    "demoLink": "https://relay-three-phi.vercel.app/",
+    "featured": false
+  },
+  {
     "title": "LSRS",
     "date": null,
     "stack": ["Laravel", "PHP", "MySQL", "Tailwind"],
